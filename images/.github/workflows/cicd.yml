@@ -1,0 +1,65 @@
+name: GreenBasket CI/CD
+ 
+on:
+  push:
+    branches: [main]
+ 
+permissions:
+  contents: read
+ 
+jobs:
+  build:
+    name: CI - Build and Test
+    runs-on: ubuntu-latest
+ 
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+ 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+ 
+      - name: Validate required files
+        run: |
+          for file in index.html products.html cart.html style.css script.js images/logo.svg; do
+            if [ ! -f "$file" ]; then
+              echo "Missing required file: $file"
+              exit 1
+            fi
+            echo "Found: $file"
+          done
+ 
+      - name: Validate JavaScript syntax
+        run: |
+          node --check script.js
+ 
+      - name: Prepare website artifact
+        run: |
+          mkdir _site
+          cp index.html products.html cart.html style.css script.js _site/
+          cp -r images _site/
+ 
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+ 
+  deploy:
+    name: CD - Deploy
+    needs: build
+    runs-on: ubuntu-latest
+ 
+    permissions:
+      pages: write
+      id-token: write
+ 
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+ 
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
