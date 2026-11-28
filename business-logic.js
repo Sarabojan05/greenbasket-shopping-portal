@@ -12,7 +12,7 @@ function isValidQuantity(q) {
 function calculateAmount(price, qty) { return price * qty; }
 function calculateTotal(amounts) { return amounts.reduce((s, a) => s + a, 0); }
  const DISCOUNT_THRESHOLD = 500;
-const DISCOUNT_RATE = 0.10;
+const DISCOUNT_RATE = 0.20;
  
 function calculateDiscount(subtotal) {
   return subtotal >= DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0;

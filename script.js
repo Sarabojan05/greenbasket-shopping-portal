@@ -45,8 +45,14 @@ function renderCart() {
   const rows = items.map((p, i) =>
     `<tr><td>${p.name}</td><td>Rs. ${p.price}</td><td>${cart[p.id]}</td><td>Rs. ${amounts[i]}</td></tr>`).join("");
   const subtotal = calculateTotal(amounts);
+  const discount = calculateDiscount(subtotal);
+  const finalPayable = calculateFinalPayable(subtotal);
   box.innerHTML = `<table><tr><th>Product</th><th>Price</th><th>Quantity</th><th>Amount</th></tr>${rows}</table>
-    <h3>Total: Rs. ${subtotal}</h3><button onclick="clearCart()">Clear cart</button>`;
+    <p>Special offer: 10% off orders of Rs. 500 or more</p>
+    <p>Shopping subtotal: Rs. ${subtotal}</p>
+    <p>Discount: Rs. ${discount}</p>
+    <h3>Final payable: Rs. ${finalPayable}</h3>
+    <button onclick="clearCart()">Clear cart</button>`;
 }
  
 const yearEl = document.getElementById("year");
