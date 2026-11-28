@@ -11,7 +11,16 @@ function isValidQuantity(q) {
 }
 function calculateAmount(price, qty) { return price * qty; }
 function calculateTotal(amounts) { return amounts.reduce((s, a) => s + a, 0); }
+ const DISCOUNT_THRESHOLD = 500;
+const DISCOUNT_RATE = 0.10;
  
+function calculateDiscount(subtotal) {
+  return subtotal >= DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0;
+}
+function calculateFinalPayable(subtotal) {
+  return subtotal - calculateDiscount(subtotal);
+}
+
 if (typeof module !== "undefined") {
-  module.exports = { PRODUCTS, isValidQuantity, calculateAmount, calculateTotal };
+  module.exports = { PRODUCTS, isValidQuantity, calculateAmount, calculateTotal, calculateDiscount, calculateFinalPayable };
 }
