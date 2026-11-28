@@ -7,59 +7,61 @@ on:
 permissions:
   contents: read
  
+concurrency:
+  group: pages
+  cancel-in-progress: false
+ 
 jobs:
-  build:
+  ci:
     name: CI - Build and Test
     runs-on: ubuntu-latest
- 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
  
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
  
       - name: Validate required files
         run: |
-          for file in index.html products.html cart.html style.css script.js images/logo.svg; do
-            if [ ! -f "$file" ]; then
-              echo "Missing required file: $file"
-              exit 1
-            fi
+          for file in index.html products.html cart.html style.css script.js business-logic.js; do
+            test -f "$file" || { echo "Missing file: $file"; exit 1; }
             echo "Found: $file"
           done
  
       - name: Validate JavaScript syntax
         run: |
           node --check script.js
+          node --check business-logic.js
+ 
+      - name: Run automated tests
+        run: npm test
  
       - name: Prepare website artifact
         run: |
           mkdir _site
-          cp index.html products.html cart.html style.css script.js _site/
+          cp index.html products.html cart.html style.css script.js business-logic.js _site/
           cp -r images _site/
  
-      - name: Upload website artifact
-        uses: actions/upload-pages-artifact@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
           path: _site
  
   deploy:
     name: CD - Deploy
-    needs: build
+    needs: ci
     runs-on: ubuntu-latest
- 
     permissions:
       pages: write
       id-token: write
- 
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
- 
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
+ 
